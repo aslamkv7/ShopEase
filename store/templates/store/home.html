@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ======== Category Carousel Section ======== -->
+<div id="categoryCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+  <div class="carousel-inner">
+
+    <!-- Slide 1 -->
+    <div class="carousel-item active">
+      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
+           style="background: linear-gradient(135deg, #667eea, #764ba2);">
+        <div>
+          <h1 class="display-5 fw-bold mb-3">Explore Electronics</h1>
+          <p class="lead">Discover the latest gadgets, accessories, and smart devices.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Electronics</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="carousel-item">
+      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
+           style="background: linear-gradient(135deg, #ff758c, #ff7eb3);">
+        <div>
+          <h1 class="display-5 fw-bold mb-3">Stylish Fashion</h1>
+          <p class="lead">Upgrade your wardrobe with trendy outfits and accessories.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Fashion</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="carousel-item">
+      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
+           style="background: linear-gradient(135deg, #43cea2, #185a9d);">
+        <div>
+          <h1 class="display-5 fw-bold mb-3">Home & Living</h1>
+          <p class="lead">Find decor, furniture, and essentials for every room.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Home Items</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="carousel-item">
+      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
+           style="background: linear-gradient(135deg, #00c6ff, #0072ff);">
+        <div>
+          <h1 class="display-5 fw-bold mb-3">Sports & Fitness</h1>
+          <p class="lead">Gear up with premium sportswear and fitness tools.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Sports</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carousel Controls -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#categoryCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#categoryCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<!-- ======== Featured Product Section ======== -->
+<section class="py-5 bg-light border-top">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Featured Products</h2>
+      <p class="text-muted">Our top picks from the latest arrivals</p>
+    </div>
+
+    <div class="row g-4">
+      {% for product in products %}
+      <div class="col-md-3 col-sm-6">
+        <div class="card border-0 shadow-sm h-100 text-center product-card">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height:230px; object-fit:cover;">
+          {% else %}
+            <div class="d-flex align-items-center justify-content-center bg-light" style="height:230px;">
+              <span class="text-muted">No Image</span>
+            </div>
+          {% endif %}
+          <div class="card-body">
+            <h5 class="fw-semibold text-truncate">{{ product.name }}</h5>
+            <p class="text-success fw-bold mb-2">${{ product.price }}</p>
+            <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm px-3 rounded-pill">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <p class="text-muted">No products available.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ======== Small CSS Enhancements ======== -->
+<style>
+  .carousel-slide {
+    min-height: 350px;
+    border-radius: 10px;
+    margin: 0 20px;
+  }
+  .carousel-slide h1 {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 10px;
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+</style>
+
+{% endblock %}

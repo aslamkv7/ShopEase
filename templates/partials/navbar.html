@@ -1,0 +1,137 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top">
+  <div class="container">
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold fs-4 text-primary" href="{% url 'store:home' %}">
+      ShopEase
+    </a>
+
+    <!-- Toggler -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Nav Links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+
+        <!-- Home -->
+        <li class="nav-item mx-1">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active-link{% endif %}" 
+             href="{% url 'store:home' %}">
+            Home
+          </a>
+        </li>
+
+        <!-- Store -->
+        <li class="nav-item mx-1">
+          <a class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active-link{% endif %}" 
+             href="{% url 'store:product_list' %}">
+            Store
+          </a>
+        </li>
+
+        <!-- About -->
+        <li class="nav-item mx-1">
+          <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active-link{% endif %}" 
+             href="{% url 'store:about' %}">
+            About Us
+          </a>
+        </li>
+
+        <!-- Contact -->
+        <li class="nav-item mx-1">
+          <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active-link{% endif %}" 
+             href="{% url 'store:contact' %}">
+            Contact
+          </a>
+        </li>
+
+        <!-- Cart -->
+        <li class="nav-item mx-2">
+          <a class="nav-link {% if request.resolver_match.url_name == 'cart' %}active-link text-primary{% endif %}" 
+             href="{% url 'orders:cart' %}">
+            <i class="bi bi-cart3"></i> Cart
+          </a>
+        </li>
+
+        {% if user.is_authenticated %}
+          <!-- Profile -->
+          <li class="nav-item mx-1">
+            <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active-link{% endif %}" 
+               href="{% url 'accounts:profile' %}">
+              Profile
+            </a>
+          </li>
+
+          <!-- My Orders -->
+          <li class="nav-item mx-1">
+            <a class="nav-link {% if request.resolver_match.url_name == 'my_orders' %}active-link{% endif %}" 
+               href="{% url 'orders:my_orders' %}">
+              My Orders
+            </a>
+          </li>
+
+          <!-- Logout -->
+          <li class="nav-item mx-1">
+            <a class="nav-link text-danger fw-semibold" href="{% url 'accounts:logout' %}">
+              Logout
+            </a>
+          </li>
+        {% else %}
+          <!-- Login -->
+          <li class="nav-item mx-1">
+            <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active-link{% endif %}" 
+               href="{% url 'login' %}">
+              Login
+            </a>
+          </li>
+
+          <!-- Signup -->
+          <li class="nav-item mx-1">
+            <a class="nav-link {% if request.resolver_match.url_name == 'signup' %}active-link{% endif %}" 
+               href="{% url 'accounts:signup' %}">
+              Signup
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<style>
+  /* Navbar hover and active styling */
+  .navbar-nav .nav-link {
+    color: #333 !important;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .navbar-nav .nav-link:hover {
+    color: #007bff !important;
+  }
+
+  /* Active page highlight with underline */
+  .active-link {
+    color: #007bff !important;
+    font-weight: 600;
+  }
+
+  .active-link::after {
+    content: '';
+    display: block;
+    height: 2px;
+    background-color: #007bff;
+    width: 100%;
+    margin-top: 2px;
+    border-radius: 2px;
+    animation: fadeIn 0.3s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from { width: 0; opacity: 0; }
+    to { width: 100%; opacity: 1; }
+  }
+</style>

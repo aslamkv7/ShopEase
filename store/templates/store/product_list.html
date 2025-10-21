@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ======== Page Header ======== -->
+<section class="py-5 text-center bg-light border-bottom mb-4">
+  <div class="container">
+    <h2 class="fw-bold mb-2">All Products</h2>
+    <p class="text-muted mb-0">Explore our latest collection across all categories.</p>
+  </div>
+</section>
+
+<!-- ======== Product Grid ======== -->
+<div class="container">
+  <div class="row g-4">
+    {% for product in products %}
+    <div class="col-md-3 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 text-center product-card">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" 
+               style="height: 230px; object-fit: cover;">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center bg-light" style="height: 230px;">
+            <span class="text-muted">No Image</span>
+          </div>
+        {% endif %}
+        <div class="card-body">
+          <h5 class="fw-semibold text-truncate">{{ product.name }}</h5>
+          <p class="text-success fw-bold mb-2">₹{{ product.price }}</p>
+          <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm px-3">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center">
+      <p class="text-muted">No products available.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ======== Small CSS Enhancement ======== -->
+<style>
+  .product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 10px;
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+</style>
+
+{% endblock %}
