@@ -51,4 +51,6 @@ def user_logout(request):
 # Profile View
 @login_required
 def profile(request):
-    return render(request, 'accounts/profile.html')
+    customer, _ = Customer.objects.get_or_create(user=request.user)
+    orders = customer.orders.order_by('-created_at')[:5]
+    return render(request, 'accounts/profile.html', {'orders': orders})

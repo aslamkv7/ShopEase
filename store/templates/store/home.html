@@ -1,120 +1,291 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<!-- ======== Category Carousel Section ======== -->
-<div id="categoryCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
-  <div class="carousel-inner">
+<section class="home-intro mb-4 mb-md-5">
+  <div class="home-intro-main">
+    <p class="section-kicker mb-2">Store Overview</p>
+    <h1 class="home-title mb-3">Discover Quality Products for Everyday Living</h1>
+    <p class="home-copy mb-4">Electronics, fashion, books, and home essentials - thoughtfully selected for reliability and value.</p>
 
-    <!-- Slide 1 -->
-    <div class="carousel-item active">
-      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
-           style="background: linear-gradient(135deg, #667eea, #764ba2);">
-        <div>
-          <h1 class="display-5 fw-bold mb-3">Explore Electronics</h1>
-          <p class="lead">Discover the latest gadgets, accessories, and smart devices.</p>
-          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Electronics</a>
-        </div>
-      </div>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary px-4">Browse Products</a>
+      <a href="{% url 'store:category_list' %}" class="btn btn-outline-primary px-4">Shop by Category</a>
     </div>
 
-    <!-- Slide 2 -->
-    <div class="carousel-item">
-      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
-           style="background: linear-gradient(135deg, #ff758c, #ff7eb3);">
-        <div>
-          <h1 class="display-5 fw-bold mb-3">Stylish Fashion</h1>
-          <p class="lead">Upgrade your wardrobe with trendy outfits and accessories.</p>
-          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Fashion</a>
-        </div>
-      </div>
+    <div class="home-kpis mb-4" role="list" aria-label="Catalog snapshot">
+      <span role="listitem" class="home-kpi"><strong>{{ total_products }}</strong> active products</span>
+      <span role="listitem" class="home-kpi"><strong>{{ total_categories }}</strong> curated categories</span>
     </div>
 
-    <!-- Slide 3 -->
-    <div class="carousel-item">
-      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
-           style="background: linear-gradient(135deg, #43cea2, #185a9d);">
-        <div>
-          <h1 class="display-5 fw-bold mb-3">Home & Living</h1>
-          <p class="lead">Find decor, furniture, and essentials for every room.</p>
-          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Home Items</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Slide 4 -->
-    <div class="carousel-item">
-      <div class="carousel-slide d-flex align-items-center justify-content-center text-center text-white"
-           style="background: linear-gradient(135deg, #00c6ff, #0072ff);">
-        <div>
-          <h1 class="display-5 fw-bold mb-3">Sports & Fitness</h1>
-          <p class="lead">Gear up with premium sportswear and fitness tools.</p>
-          <a href="{% url 'store:product_list' %}" class="btn btn-light px-4 mt-3 rounded-pill shadow-sm">Shop Sports</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Carousel Controls -->
-  <button class="carousel-control-prev" type="button" data-bs-target="#categoryCarousel" data-bs-slide="prev">
-    <span class="carousel-control-prev-icon"></span>
-  </button>
-  <button class="carousel-control-next" type="button" data-bs-target="#categoryCarousel" data-bs-slide="next">
-    <span class="carousel-control-next-icon"></span>
-  </button>
-</div>
-
-<!-- ======== Featured Product Section ======== -->
-<section class="py-5 bg-light border-top">
-  <div class="container">
-    <div class="text-center mb-5">
-      <h2 class="fw-bold">Featured Products</h2>
-      <p class="text-muted">Our top picks from the latest arrivals</p>
-    </div>
-
-    <div class="row g-4">
-      {% for product in products %}
-      <div class="col-md-3 col-sm-6">
-        <div class="card border-0 shadow-sm h-100 text-center product-card">
-          {% if product.image %}
-            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height:230px; object-fit:cover;">
-          {% else %}
-            <div class="d-flex align-items-center justify-content-center bg-light" style="height:230px;">
-              <span class="text-muted">No Image</span>
-            </div>
-          {% endif %}
-          <div class="card-body">
-            <h5 class="fw-semibold text-truncate">{{ product.name }}</h5>
-            <p class="text-success fw-bold mb-2">${{ product.price }}</p>
-            <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm px-3 rounded-pill">View Details</a>
-          </div>
-        </div>
-      </div>
-      {% empty %}
-      <div class="col-12 text-center">
-        <p class="text-muted">No products available.</p>
-      </div>
-      {% endfor %}
+    <div class="home-trust-grid" role="list" aria-label="Trust highlights">
+      <article role="listitem" class="home-trust-item">
+        <h3>Secure checkout</h3>
+        <p>Protected flow from cart to confirmation.</p>
+      </article>
+      <article role="listitem" class="home-trust-item">
+        <h3>Trusted products</h3>
+        <p>Selected inventory with transparent pricing.</p>
+      </article>
+      <article role="listitem" class="home-trust-item">
+        <h3>Smooth shopping experience</h3>
+        <p>Fast browsing with practical category filters.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ======== Small CSS Enhancements ======== -->
+<section class="category-shortcuts mb-4 mb-md-5">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+      <p class="section-kicker mb-2">Categories</p>
+      <h2 class="fw-bold mb-1">Quick Category Access</h2>
+    </div>
+    <a href="{% url 'store:category_list' %}" class="btn btn-outline-primary btn-sm px-3">All Categories</a>
+  </div>
+
+  <div class="category-rail">
+    {% for category in categories %}
+      <a href="{% url 'store:product_list' %}?category={{ category.id }}" class="category-link">
+        <span class="category-link__name">{{ category.name }}</span>
+        <span class="category-link__count">{{ category.product_count }} items</span>
+      </a>
+    {% empty %}
+      <div class="empty-state text-center p-4">
+        <p class="text-muted mb-0">No categories available.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="featured-products">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3 mb-md-4">
+    <div>
+      <p class="section-kicker mb-2">Featured</p>
+      <h2 class="fw-bold mb-1">Latest Products</h2>
+      <p class="text-muted mb-0">Recently added items from the current catalog.</p>
+    </div>
+    <a href="{% url 'store:product_list' %}" class="btn btn-outline-primary btn-sm px-3">View All</a>
+  </div>
+
+  <div class="row g-4">
+    {% for product in products %}
+      <div class="col-xl-3 col-lg-4 col-md-6">
+        <article class="card h-100 product-card">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+          {% else %}
+            <div class="product-image d-flex align-items-center justify-content-center bg-light text-muted">No image</div>
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+            <h5 class="fw-semibold product-name">{{ product.name }}</h5>
+            <p class="product-price mb-3">Rs. {{ product.price }}</p>
+            <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="empty-state text-center p-5">
+          <h5 class="mb-2">No products available</h5>
+          <p class="text-muted mb-0">Add products from admin or import CSV to populate the store.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
 <style>
-  .carousel-slide {
-    min-height: 350px;
-    border-radius: 10px;
-    margin: 0 20px;
+  .home-intro {
+    padding: 16px 0 30px;
+    border-bottom: 1px solid #d9e3f1;
   }
-  .carousel-slide h1 {
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+  .home-intro-main {
+    max-width: 980px;
+    position: relative;
+    z-index: 1;
   }
-  .product-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-radius: 10px;
+
+  .home-title {
+    font-size: clamp(2.05rem, 4.6vw, 3.2rem);
+    line-height: 1.12;
+    max-width: 18ch;
+    letter-spacing: -0.024em;
+    margin-bottom: 0.8rem;
   }
-  .product-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+
+  .home-copy {
+    color: #5f6f88;
+    max-width: 64ch;
+    font-size: 1.06rem;
+  }
+
+  .home-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .home-kpi {
+    color: #4a5d7d;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .home-kpi strong {
+    color: #162742;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .home-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 1020px;
+  }
+
+  .home-trust-item {
+    padding-top: 11px;
+    border-top: 2px solid #cfdbef;
+  }
+
+  .home-trust-item h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #1a2b45;
+    margin-bottom: 4px;
+  }
+
+  .home-trust-item p {
+    margin: 0;
+    color: #5b6f8f;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .category-rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-top: 1px solid #d9e3f1;
+    border-bottom: 1px solid #d9e3f1;
+  }
+
+  .category-link {
+    flex: 1 1 220px;
+    min-height: 68px;
+    border-right: 1px solid #d9e3f1;
+    border-bottom: 1px solid #d9e3f1;
+    text-decoration: none;
+    color: #1d2d45;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .category-link:hover {
+    background: rgba(232, 241, 255, 0.76);
+    color: #1f4fc9;
+  }
+
+  .category-link__name {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .category-link__count {
+    color: #5a6e8d;
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .category-link:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .featured-products .product-card {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .featured-products .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 26px rgba(17, 27, 46, 0.12);
+  }
+
+  .product-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+  }
+
+  .product-name {
+    line-height: 1.35;
+    min-height: 2.7rem;
+  }
+
+  .product-price {
+    color: #127a68;
+    font-weight: 700;
+  }
+
+  .empty-state {
+    border: 1px dashed #c1cde1;
+    border-radius: 14px;
+    background: #f8fbff;
+  }
+
+  @media (max-width: 991.98px) {
+    .category-link:nth-child(4n) {
+      border-right: 1px solid #d9e3f1;
+    }
+
+    .category-link:nth-child(3n) {
+      border-right: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .home-intro {
+      padding: 8px 0 18px;
+    }
+
+    .home-title {
+      max-width: 100%;
+      font-size: clamp(1.6rem, 8.2vw, 2.1rem);
+      line-height: 1.2;
+    }
+
+    .home-copy {
+      font-size: 0.98rem;
+    }
+
+    .home-kpis {
+      gap: 10px;
+    }
+
+    .home-trust-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .category-rail {
+      border-bottom: 0;
+    }
+
+    .category-link {
+      flex-basis: 100%;
+      border-right: 0;
+    }
   }
 </style>
 

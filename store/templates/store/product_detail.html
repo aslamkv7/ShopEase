@@ -1,19 +1,212 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row">
-  <div class="col-md-6">
-    {% if product.image %}
-      <img src="{{ product.image.url }}" class="img-fluid">
-    {% endif %}
+
+<section class="product-detail-wrap">
+  <div class="row g-4 align-items-stretch">
+    <div class="col-lg-6">
+      <article class="product-media-card h-100">
+        {% if product.category %}
+          <span class="product-badge">{{ product.category.name }}</span>
+        {% endif %}
+
+        {% if product.image %}
+          <img src="{{ product.image.url }}" class="product-image" alt="{{ product.name }}">
+        {% else %}
+          <div class="product-image-placeholder d-flex align-items-center justify-content-center">
+            <span class="text-muted">No image available</span>
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    <div class="col-lg-6">
+      <article class="product-info-card h-100 d-flex flex-column">
+        <a href="{% url 'store:product_list' %}" class="back-link mb-3">Back to store</a>
+
+        <h1 class="product-title mb-2">{{ product.name }}</h1>
+
+        <div class="meta-row mb-3">
+          {% if product.stock > 0 %}
+            <span class="stock-chip in-stock">In Stock: {{ product.stock }}</span>
+          {% else %}
+            <span class="stock-chip out-stock">Out of Stock</span>
+          {% endif %}
+        </div>
+
+        <p class="product-description mb-4">
+          {% if product.description %}
+            {{ product.description }}
+          {% else %}
+            No description provided for this product yet.
+          {% endif %}
+        </p>
+
+        <div class="price-block mb-4">
+          <span class="price-label">Price</span>
+          <span class="price-value">Rs. {{ product.price }}</span>
+        </div>
+
+        <div class="mt-auto action-row">
+          <form method="post" action="{% url 'orders:add_to_cart' product.id %}" class="w-100">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary w-100 py-2" {% if product.stock <= 0 %}disabled{% endif %}>
+              {% if product.stock > 0 %}Add to Cart{% else %}Currently Unavailable{% endif %}
+            </button>
+          </form>
+          <a href="{% url 'orders:cart' %}" class="btn btn-outline-primary w-100 py-2">View Cart</a>
+        </div>
+      </article>
+    </div>
   </div>
-  <div class="col-md-6">
-    <h2>{{ product.name }}</h2>
-    <p>{{ product.description }}</p>
-    <h4>₹{{ product.price }}</h4>
-    <form method="post" action="{% url 'orders:add_to_cart' product.id %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-primary">Add to Cart</button>
-    </form>
-  </div>
-</div>
+</section>
+
+<style>
+  .product-detail-wrap {
+    border: 1px solid #d9e3f1;
+    border-radius: 14px;
+    background: #fbfdff;
+    padding: 18px;
+    box-shadow: 0 12px 24px rgba(17, 27, 46, 0.08);
+  }
+
+  .product-media-card {
+    position: relative;
+    border: 1px solid #d9e3f1;
+    border-radius: 12px;
+    background: #f4f8ff;
+    overflow: hidden;
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    background: rgba(26, 47, 86, 0.9);
+    color: #ffffff;
+    font-size: 0.74rem;
+    border-radius: 999px;
+    padding: 4px 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .product-image {
+    width: 100%;
+    height: 470px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-image-placeholder {
+    height: 470px;
+    font-size: 1rem;
+  }
+
+  .product-info-card {
+    border: 1px solid #d9e3f1;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 20px;
+  }
+
+  .back-link {
+    color: #1f4fc9;
+    font-size: 0.9rem;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .product-title {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    line-height: 1.2;
+    color: #111b2e;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stock-chip {
+    border-radius: 999px;
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    font-weight: 600;
+  }
+
+  .stock-chip.in-stock {
+    background: #e8f8f4;
+    color: #127a68;
+    border: 1px solid #b8e2d8;
+  }
+
+  .stock-chip.out-stock {
+    background: #fdecec;
+    color: #b42318;
+    border: 1px solid #f7c9c5;
+  }
+
+  .product-description {
+    color: #5f6f88;
+    line-height: 1.65;
+  }
+
+  .price-block {
+    display: inline-flex;
+    flex-direction: column;
+    border: 1px solid #d0dcf0;
+    border-radius: 10px;
+    background: #f8fbff;
+    padding: 10px 14px;
+    width: fit-content;
+  }
+
+  .price-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+  }
+
+  .price-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1f4fc9;
+    line-height: 1.15;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 992px) {
+    .product-image,
+    .product-image-placeholder {
+      height: 360px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .product-detail-wrap {
+      padding: 12px;
+    }
+
+    .product-info-card {
+      padding: 14px;
+    }
+
+    .product-image,
+    .product-image-placeholder {
+      height: 280px;
+    }
+  }
+</style>
+
 {% endblock %}

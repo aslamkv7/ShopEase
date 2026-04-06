@@ -1,0 +1,25 @@
+name,description,price,stock,category,image,image_url
+Apple AirPods Pro,Wireless earbuds with noise cancellation,24999.00,12,Electronics,,https://source.unsplash.com/1200x1200/?airpods
+Logitech M331 Mouse,Silent wireless mouse for office use,899.00,25,Electronics,,https://source.unsplash.com/1200x1200/?computer-mouse
+Samsung 27" Monitor,Full HD IPS monitor for work and gaming,15999.00,8,Electronics,,https://source.unsplash.com/1200x1200/?monitor
+Mechanical Keyboard RGB,RGB backlit mechanical keyboard,4999.00,15,Electronics,,https://source.unsplash.com/1200x1200/?mechanical-keyboard
+
+Classic Denim Jacket,Blue denim jacket for casual wear,1999.00,18,Fashion,,https://source.unsplash.com/1200x1200/?denim-jacket
+Leather Wallet,Brown genuine leather wallet,799.00,30,Fashion,,https://source.unsplash.com/1200x1200/?leather-wallet
+Running Sneakers,Comfortable sports sneakers for daily running,3499.00,20,Fashion,,https://source.unsplash.com/1200x1200/?running-shoes
+Casual White T-Shirt,Soft cotton casual t-shirt,499.00,50,Fashion,,https://source.unsplash.com/1200x1200/?white-tshirt
+
+Ceramic Coffee Mug,Stylish ceramic mug for coffee lovers,299.00,40,Home,,https://source.unsplash.com/1200x1200/?coffee-mug
+Modern Table Lamp,LED table lamp for study and office desk,1299.00,10,Home,,https://source.unsplash.com/1200x1200/?table-lamp
+Minimal Wall Clock,Silent sweep wall clock for home decor,899.00,14,Home,,https://source.unsplash.com/1200x1200/?wall-clock
+Wooden Bookshelf,Modern wooden bookshelf for living room,5999.00,6,Home,,https://source.unsplash.com/1200x1200/?bookshelf
+
+Yoga Mat Premium,Non-slip yoga mat for workouts,999.00,22,Sports,,https://source.unsplash.com/1200x1200/?yoga-mat
+Adjustable Dumbbells,Steel dumbbells set for strength training,4999.00,7,Sports,,https://source.unsplash.com/1200x1200/?dumbbells
+Football Professional,Professional quality soccer ball,899.00,35,Sports,,https://source.unsplash.com/1200x1200/?football-ball
+Fitness Smartwatch,Smartwatch with heart rate monitor,6999.00,11,Sports,,https://source.unsplash.com/1200x1200/?fitness-watch
+
+Fantasy Novel Collection,Popular fantasy book series set,1999.00,9,Books,,https://source.unsplash.com/1200x1200/?fantasy-books
+Self Improvement Guide,Bestselling self development book,499.00,26,Books,,https://source.unsplash.com/1200x1200/?self-help-book
+Cookbook Essentials,Recipe cookbook for beginners,699.00,15,Books,,https://source.unsplash.com/1200x1200/?cookbook
+Children Story Book,Illustrated bedtime story book for kids,399.00,28,Books,,https://source.unsplash.com/1200x1200/?children-book

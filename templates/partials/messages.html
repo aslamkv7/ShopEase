@@ -1,12 +1,101 @@
 {% if messages %}
-  <div class="container mt-3">
+  <div class="flash-stack" aria-live="polite" aria-atomic="true">
     {% for message in messages %}
-      <div 
-        class="alert alert-{{ message.tags }} alert-dismissible fade show" 
+      <div class="alert alert-dismissible fade show flash-alert
+        {% if 'success' in message.tags %}flash-success{% elif 'error' in message.tags %}flash-danger{% elif 'warning' in message.tags %}flash-warning{% else %}flash-info{% endif %}"
         role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="flash-alert__icon" aria-hidden="true">
+          {% if 'success' in message.tags %}
+            <i class="bi bi-check-circle-fill"></i>
+          {% elif 'error' in message.tags %}
+            <i class="bi bi-x-octagon-fill"></i>
+          {% elif 'warning' in message.tags %}
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          {% else %}
+            <i class="bi bi-info-circle-fill"></i>
+          {% endif %}
+        </div>
+        <div class="flash-alert__text">{{ message }}</div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     {% endfor %}
   </div>
+{% endif %}
+
+<style>
+  .flash-stack {
+    position: fixed;
+    top: 92px;
+    right: 16px;
+    z-index: 1080;
+    width: min(92vw, 360px);
+    display: grid;
+    gap: 10px;
+  }
+
+  .flash-alert {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #d6e0ef;
+    background: #ffffff;
+    box-shadow: 0 12px 26px rgba(17, 27, 46, 0.14);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #23324b;
+  }
+
+  .flash-alert__icon {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .flash-alert__text {
+    flex: 1;
+    font-weight: 500;
+    line-height: 1.35;
+    padding-top: 1px;
+  }
+
+  .flash-success .flash-alert__icon {
+    color: #127a68;
+  }
+
+  .flash-danger .flash-alert__icon {
+    color: #b6382f;
+  }
+
+  .flash-warning .flash-alert__icon {
+    color: #9a6b12;
+  }
+
+  .flash-info .flash-alert__icon {
+    color: #1f4fc9;
+  }
+
+  @media (max-width: 576px) {
+    .flash-stack {
+      left: 12px;
+      right: 12px;
+      width: auto;
+      top: 84px;
+    }
+  }
+</style>
+
+{% if messages %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".flash-stack .alert").forEach(function (alertEl, index) {
+      setTimeout(function () {
+        if (!alertEl.classList.contains("show")) {
+          return;
+        }
+        var alertObj = bootstrap.Alert.getOrCreateInstance(alertEl);
+        alertObj.close();
+      }, 4200 + (index * 250));
+    });
+  });
+</script>
 {% endif %}

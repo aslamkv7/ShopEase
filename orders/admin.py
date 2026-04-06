@@ -12,7 +12,7 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('id', 'customer', 'created_at', 'total_amount', 'status')
     list_filter = ('status', 'created_at')
-    search_fields = ('customer__username',)
+    search_fields = ('=id', 'customer__user__username', 'customer__user__email', 'status')
     inlines = [OrderItemInline]  # attach the inline
     readonly_fields = ('total_amount', 'created_at')  # optional
 

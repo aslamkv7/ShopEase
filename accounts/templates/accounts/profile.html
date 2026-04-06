@@ -1,75 +1,100 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container py-5">
-
-  <!-- Page Heading -->
-  <div class="text-center mb-5">
-    <h2 class="fw-bold text-dark position-relative d-inline-block" style="color:#333;">
-      Your Profile
-      <span style="position:absolute; bottom:0; left:50%; transform:translateX(-50%);
-                   width:60%; height:3px; background:rgba(0,123,255,0.2); border-radius:2px;"></span>
-    </h2>
-    <p class="text-muted mt-2">Manage your personal info, orders, and account settings</p>
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <p class="profile-kicker mb-2">Account Center</p>
+    <h2 class="fw-bold mb-2">Your Profile</h2>
+    <p class="text-muted mb-0">Manage your details and keep track of recent orders.</p>
   </div>
 
-  <!-- Profile Card -->
-  <div class="card shadow-sm border-0 mb-4">
+  <div class="card profile-hero mb-4">
     <div class="card-body d-flex align-items-center flex-wrap">
       <div class="me-4 mb-3 mb-md-0">
-        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center shadow-sm" 
-             style="width:90px; height:90px; font-size:2.2rem;">
+        <div class="profile-avatar">
           {{ user.username|slice:":1"|upper }}
         </div>
       </div>
       <div>
-        <h4 class="fw-bold mb-1 text-dark">{{ user.username }}</h4>
-        <p class="text-muted mb-1">{{ user.email }}</p>
-        <p class="text-muted mb-0">Member since: {{ user.date_joined|date:"F j, Y" }}</p>
+        <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+        <p class="text-muted mb-1">{{ user.email|default:"No email added" }}</p>
+        <p class="text-muted mb-0">Member since {{ user.date_joined|date:"F j, Y" }}</p>
       </div>
     </div>
   </div>
 
-  <!-- Account and Order Details -->
   <div class="row g-4">
-    <!-- Account Info -->
     <div class="col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+      <div class="card h-100">
         <div class="card-body">
-          <h5 class="fw-bold mb-3 text-success">Account Information</h5>
-          <p><strong>Username:</strong> {{ user.username }}</p>
-          <p><strong>Email:</strong> {{ user.email }}</p>
-          <p><strong>Last Login:</strong> {{ user.last_login|date:"F j, Y, g:i a" }}</p>
+          <h5 class="fw-bold mb-3 profile-section-title">Account Information</h5>
+          <p class="mb-2"><strong>Username:</strong> {{ user.username }}</p>
+          <p class="mb-2"><strong>Email:</strong> {{ user.email|default:"Not set" }}</p>
+          <p class="mb-0"><strong>Last Login:</strong> {{ user.last_login|date:"F j, Y, g:i a"|default:"Never" }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Orders Summary -->
     <div class="col-md-6">
-      <div class="card shadow-sm border-0 h-100">
+      <div class="card h-100">
         <div class="card-body">
-          <h5 class="fw-bold mb-3 text-success">Recent Orders</h5>
+          <h5 class="fw-bold mb-3 profile-section-title">Recent Orders</h5>
           {% if orders %}
             <ul class="list-group list-group-flush">
               {% for order in orders %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                   <span>Order #{{ order.id }} - {{ order.created_at|date:"M d, Y" }}</span>
-                  <span class="badge bg-primary">₹{{ order.total_amount }}</span>
+                  <span class="badge rounded-pill text-bg-primary">Rs. {{ order.total_amount }}</span>
                 </li>
               {% endfor %}
             </ul>
           {% else %}
-            <p class="text-muted mb-0">You haven’t placed any orders yet.</p>
+            <p class="text-muted mb-0">You have not placed any orders yet.</p>
           {% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Action Buttons -->
-  <div class="text-center mt-5">
-    <a href="{% url 'orders:checkout' %}" class="btn btn-success me-2 px-4">Go to Checkout</a>
+  <div class="text-center mt-4">
+    <a href="{% url 'orders:checkout' %}" class="btn btn-primary me-2 px-4">Go to Checkout</a>
     <a href="{% url 'accounts:logout' %}" class="btn btn-outline-danger px-4">Logout</a>
   </div>
 </div>
+
+<style>
+  .profile-kicker {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #2b7de9;
+  }
+
+  .profile-hero {
+    border-radius: 16px;
+  }
+
+  .profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2b7de9, #38c28b);
+    box-shadow: 0 10px 18px rgba(43, 125, 233, 0.26);
+  }
+
+  .profile-section-title {
+    color: #245fbf;
+  }
+
+  .list-group-item {
+    background: transparent;
+    border-color: rgba(98, 120, 152, 0.2);
+  }
+</style>
 {% endblock %}
