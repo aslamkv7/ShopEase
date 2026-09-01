@@ -1,4 +1,5 @@
 import random
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -55,6 +56,48 @@ BRANDS = [
 ]
 
 STATIC_SEED_IMAGE_PREFIX = "store/seed_products"
+
+CATEGORY_IMAGE_KEYWORDS = {
+    "Electronics": [
+        "airpods",
+        "echo",
+        "watch",
+        "keyboard",
+        "mouse",
+        "monitor",
+        "power",
+        "lenovo",
+        "sony",
+    ],
+    "Fashion": [
+        "shirt",
+        "t-shirt",
+        "tshirt",
+        "jacket",
+        "dress",
+        "handbag",
+        "wallet",
+        "sunglasses",
+    ],
+    "Footwear": ["sneakers", "shoes", "running"],
+    "Home & Kitchen": [
+        "coffee",
+        "cookbook",
+        "lamp",
+        "clock",
+        "bookshelf",
+        "ceramic",
+        "mug",
+    ],
+    "Beauty": ["beauty", "care", "perfume", "lipstick", "wash", "serum"],
+    "Sports & Fitness": ["dumbbells", "fitness", "football", "yoga", "sports"],
+    "Books": ["book", "novel", "guide", "children", "story", "fantasy", "self-improvement"],
+    "Toys": ["toys", "blocks", "puzzle", "game", "kit"],
+    "Office Supplies": ["office", "supplies", "notebook", "desk", "planner"],
+    "Grocery": ["grocery", "food", "honey", "rice", "tea", "coffee"],
+    "Automotive": ["automotive", "car", "bike", "helmet", "tyre"],
+    "Pet Supplies": ["pet", "supplies", "bowl", "leash", "toy"],
+}
 
 
 class Command(BaseCommand):
@@ -126,12 +169,68 @@ class Command(BaseCommand):
         image_dir = Path(__file__).resolve().parents[2] / "static" / "store" / "seed_products"
         if not image_dir.exists():
             return []
-        allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif"}
+        allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif", ".svg"}
         return [
             f"{STATIC_SEED_IMAGE_PREFIX}/{path.name}"
             for path in image_dir.iterdir()
             if path.is_file() and path.suffix.lower() in allowed
         ]
+
+    def _tokens(self, value):
+        return {token for token in re.split(r"[^a-z0-9]+", value.lower()) if token}
+
+    def _image_score(self, image_path, product_name, category_name, noun):
+        image_name = Path(image_path).stem.lower()
+        image_tokens = self._tokens(image_name)
+        product_tokens = self._tokens(product_name)
+        noun_tokens = self._tokens(noun)
+        category_tokens = self._tokens(category_name)
+
+        score = 0
+        score += 10 * len(image_tokens & noun_tokens)
+        score += 5 * len(image_tokens & product_tokens)
+        score += 2 * len(image_tokens & category_tokens)
+
+        for keyword in CATEGORY_IMAGE_KEYWORDS.get(category_name, []):
+            keyword_tokens = self._tokens(keyword)
+            if keyword_tokens and keyword_tokens <= image_tokens:
+                score += 3
+
+        if image_name.startswith("download"):
+            score -= 2
+
+        return score
+
+    def _matching_static_seed_image(self, static_seed_images, image_rng, product_name, category_name, noun):
+        scored_images = [
+            (
+                self._image_score(image_path, product_name, category_name, noun),
+                image_path,
+            )
+            for image_path in static_seed_images
+        ]
+        best_score = max(score for score, _image_path in scored_images)
+
+        if best_score > 0:
+            best_matches = [
+                image_path
+                for score, image_path in scored_images
+                if score == best_score
+            ]
+            return image_rng.choice(best_matches)
+
+        category_matches = [
+            image_path
+            for image_path in static_seed_images
+            if any(
+                self._tokens(keyword) <= self._tokens(Path(image_path).stem)
+                for keyword in CATEGORY_IMAGE_KEYWORDS.get(category_name, [])
+            )
+        ]
+        if category_matches:
+            return image_rng.choice(category_matches)
+
+        return image_rng.choice(static_seed_images)
 
     def _normalize_static_seed_images(self, static_seed_images):
         static_by_name = {Path(image_path).name: image_path for image_path in static_seed_images}
@@ -237,7 +336,13 @@ class Command(BaseCommand):
                         image_failures += 1
                         self.stderr.write(f"Image failed for '{name}': {exc}")
                 elif static_seed_images:
-                    product.image = image_rng.choice(static_seed_images)
+                    product.image = self._matching_static_seed_image(
+                        static_seed_images=static_seed_images,
+                        image_rng=image_rng,
+                        product_name=name,
+                        category_name=category_name,
+                        noun=noun,
+                    )
                     product.save(update_fields=["image"])
                     images_set += 1
                 elif local_images and not product.image:
