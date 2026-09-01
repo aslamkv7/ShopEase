@@ -15,6 +15,8 @@ import sys
 from importlib.util import find_spec
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -99,7 +101,7 @@ WSGI_APPLICATION = 'simple_ecom.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.getenv("DATABASE_URL") and find_spec("dj_database_url"):
+if os.getenv("DATABASE_URL"):
     import dj_database_url
 
     DATABASES = {
@@ -126,6 +128,15 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+if (
+    os.getenv("DJANGO_SETTINGS_MODULE") == "simple_ecom.settings"
+    and not DEBUG
+    and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
+):
+    raise ImproperlyConfigured(
+        "Production settings require DATABASE_URL or DB_ENGINE. Refusing to use SQLite with DJANGO_DEBUG=false."
+    )
 
 
 # Password validation
