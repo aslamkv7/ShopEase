@@ -1,15 +1,8 @@
 import random
-import re
 from decimal import Decimal, ROUND_HALF_UP
-from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
-from django.conf import settings
-from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.utils.text import slugify
 
 from store.models import Category, Product
 
@@ -55,60 +48,19 @@ BRANDS = [
     "Pixel",
 ]
 
-STATIC_SEED_IMAGE_PREFIX = "store/seed_products"
-
-CATEGORY_IMAGE_KEYWORDS = {
-    "Electronics": [
-        "airpods",
-        "echo",
-        "watch",
-        "keyboard",
-        "mouse",
-        "monitor",
-        "power",
-        "lenovo",
-        "sony",
-    ],
-    "Fashion": [
-        "shirt",
-        "t-shirt",
-        "tshirt",
-        "jacket",
-        "dress",
-        "handbag",
-        "wallet",
-        "sunglasses",
-    ],
-    "Footwear": ["sneakers", "shoes", "running"],
-    "Home & Kitchen": [
-        "coffee",
-        "cookbook",
-        "lamp",
-        "clock",
-        "bookshelf",
-        "ceramic",
-        "mug",
-    ],
-    "Beauty": ["beauty", "care", "perfume", "lipstick", "wash", "serum"],
-    "Sports & Fitness": ["dumbbells", "fitness", "football", "yoga", "sports"],
-    "Books": ["book", "novel", "guide", "children", "story", "fantasy", "self-improvement"],
-    "Toys": ["toys", "blocks", "puzzle", "game", "kit"],
-    "Office Supplies": ["office", "supplies", "notebook", "desk", "planner"],
-    "Grocery": ["grocery", "food", "honey", "rice", "tea", "coffee"],
-    "Automotive": ["automotive", "car", "bike", "helmet", "tyre"],
-    "Pet Supplies": ["pet", "supplies", "bowl", "leash", "toy"],
-}
+PICSUM_WIDTH = 600
+PICSUM_HEIGHT = 450
 
 
 class Command(BaseCommand):
-    help = "Seed a large product catalog with many categories and optional high-quality images."
+    help = "Seed a product catalog with many categories and deterministic external images."
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--count",
             type=int,
-            default=120,
-            help="Total products to create/update (default: 120).",
+            default=80,
+            help="Total products to create/update (default: 80).",
         )
         parser.add_argument(
             "--seed",
@@ -121,133 +73,14 @@ class Command(BaseCommand):
             action="store_true",
             help="Delete existing products and categories before seeding.",
         )
-        parser.add_argument(
-            "--download-images",
-            action="store_true",
-            help="Download high-resolution placeholder images from picsum.photos.",
-        )
-        parser.add_argument(
-            "--image-width",
-            type=int,
-            default=1200,
-            help="Downloaded image width (default: 1200).",
-        )
-        parser.add_argument(
-            "--image-height",
-            type=int,
-            default=1200,
-            help="Downloaded image height (default: 1200).",
-        )
-        parser.add_argument(
-            "--timeout",
-            type=int,
-            default=20,
-            help="Image download timeout in seconds (default: 20).",
-        )
 
     def _random_price(self, catalog_rng, minimum, maximum):
         value = Decimal(str(catalog_rng.uniform(minimum, maximum)))
         return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    def _download_image(self, product_name, width, height, timeout):
-        slug = slugify(product_name) or "product"
-        url = f"https://picsum.photos/seed/{slug}/{width}/{height}"
-        request = Request(url, headers={"User-Agent": "simple-ecom-seeder/1.0"})
-        with urlopen(request, timeout=timeout) as response:
-            content = response.read()
-        filename = f"{slug[:80]}-{width}x{height}.jpg"
-        return filename, ContentFile(content)
+    def _picsum_url(self, product):
+        return f"https://picsum.photos/seed/{product.id}/{PICSUM_WIDTH}/{PICSUM_HEIGHT}"
 
-    def _existing_local_images(self):
-        image_dir = Path(settings.MEDIA_ROOT) / "products"
-        if not image_dir.exists():
-            return []
-        allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif"}
-        return [p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower() in allowed]
-
-    def _static_seed_images(self):
-        image_dir = Path(__file__).resolve().parents[2] / "static" / "store" / "seed_products"
-        if not image_dir.exists():
-            return []
-        allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif", ".svg"}
-        return [
-            f"{STATIC_SEED_IMAGE_PREFIX}/{path.name}"
-            for path in image_dir.iterdir()
-            if path.is_file() and path.suffix.lower() in allowed
-        ]
-
-    def _tokens(self, value):
-        return {token for token in re.split(r"[^a-z0-9]+", value.lower()) if token}
-
-    def _image_score(self, image_path, product_name, category_name, noun):
-        image_name = Path(image_path).stem.lower()
-        image_tokens = self._tokens(image_name)
-        product_tokens = self._tokens(product_name)
-        noun_tokens = self._tokens(noun)
-        category_tokens = self._tokens(category_name)
-
-        score = 0
-        score += 10 * len(image_tokens & noun_tokens)
-        score += 5 * len(image_tokens & product_tokens)
-        score += 2 * len(image_tokens & category_tokens)
-
-        for keyword in CATEGORY_IMAGE_KEYWORDS.get(category_name, []):
-            keyword_tokens = self._tokens(keyword)
-            if keyword_tokens and keyword_tokens <= image_tokens:
-                score += 3
-
-        if image_name.startswith("download"):
-            score -= 2
-
-        return score
-
-    def _matching_static_seed_image(self, static_seed_images, image_rng, product_name, category_name, noun):
-        scored_images = [
-            (
-                self._image_score(image_path, product_name, category_name, noun),
-                image_path,
-            )
-            for image_path in static_seed_images
-        ]
-        best_score = max(score for score, _image_path in scored_images)
-
-        if best_score > 0:
-            best_matches = [
-                image_path
-                for score, image_path in scored_images
-                if score == best_score
-            ]
-            return image_rng.choice(best_matches)
-
-        category_matches = [
-            image_path
-            for image_path in static_seed_images
-            if any(
-                self._tokens(keyword) <= self._tokens(Path(image_path).stem)
-                for keyword in CATEGORY_IMAGE_KEYWORDS.get(category_name, [])
-            )
-        ]
-        if category_matches:
-            return image_rng.choice(category_matches)
-
-        return image_rng.choice(static_seed_images)
-
-    def _normalize_static_seed_images(self, static_seed_images):
-        static_by_name = {Path(image_path).name: image_path for image_path in static_seed_images}
-        normalized = 0
-
-        for product in Product.objects.exclude(image=""):
-            image_name = product.image.name
-            if image_name.startswith(STATIC_SEED_IMAGE_PREFIX):
-                continue
-
-            static_image = static_by_name.get(Path(image_name).name)
-            if static_image:
-                product.image = static_image
-                product.save(update_fields=["image"])
-                normalized += 1
-
-        return normalized
 
     def handle(self, *args, **options):
         count = options["count"]
@@ -256,12 +89,7 @@ class Command(BaseCommand):
 
         seed = options["seed"]
         catalog_rng = random.Random(seed)
-        image_rng = random.Random(seed + 9973)
         replace = options["replace"]
-        download_images = options["download_images"]
-        width = options["image_width"]
-        height = options["image_height"]
-        timeout = options["timeout"]
 
         if replace:
             with transaction.atomic():
@@ -276,13 +104,8 @@ class Command(BaseCommand):
 
         created = 0
         updated = 0
-        images_set = 0
-        image_failures = 0
+        image_urls_set = 0
         category_created = 0
-        images_normalized = 0
-
-        static_seed_images = self._static_seed_images()
-        local_images = self._existing_local_images()
         used_names = set()
 
         for idx, category_name in enumerate(category_names):
@@ -327,42 +150,19 @@ class Command(BaseCommand):
                 else:
                     updated += 1
 
-                if download_images:
-                    try:
-                        filename, content = self._download_image(name, width, height, timeout)
-                        product.image.save(filename, content, save=True)
-                        images_set += 1
-                    except (HTTPError, URLError, TimeoutError, OSError) as exc:
-                        image_failures += 1
-                        self.stderr.write(f"Image failed for '{name}': {exc}")
-                elif static_seed_images:
-                    product.image = self._matching_static_seed_image(
-                        static_seed_images=static_seed_images,
-                        image_rng=image_rng,
-                        product_name=name,
-                        category_name=category_name,
-                        noun=noun,
-                    )
-                    product.save(update_fields=["image"])
-                    images_set += 1
-                elif local_images and not product.image:
-                    chosen = image_rng.choice(local_images)
-                    product.image = f"products/{chosen.name}"
-                    product.save(update_fields=["image"])
-                    images_set += 1
+                image_url = self._picsum_url(product)
+                if product.image_url != image_url:
+                    product.image_url = image_url
+                    product.save(update_fields=["image_url"])
+                image_urls_set += 1
 
                 if item_number % 10 == 0:
                     self.stdout.write(f"{category_name}: processed {item_number + 1}/{target}")
-
-        if static_seed_images:
-            images_normalized = self._normalize_static_seed_images(static_seed_images)
 
         self.stdout.write(
             self.style.SUCCESS(
                 "Catalog seed complete. "
                 f"products_created={created}, products_updated={updated}, "
-                f"categories_created={category_created}, images_set={images_set}, "
-                f"images_normalized={images_normalized}, "
-                f"image_failures={image_failures}"
+                f"categories_created={category_created}, image_urls_set={image_urls_set}"
             )
         )

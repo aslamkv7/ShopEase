@@ -11,6 +11,8 @@
 
         {% if product.image_url %}
           <img src="{{ product.image_url }}" class="product-image" alt="{{ product.name }}">
+        {% elif product.legacy_image_url %}
+          <img src="{{ product.legacy_image_url }}" class="product-image" alt="{{ product.name }}">
         {% else %}
           <div class="product-image-placeholder d-flex align-items-center justify-content-center">
             <span class="text-muted">No image available</span>

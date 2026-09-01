@@ -73,6 +73,8 @@
         <article class="card h-100 product-card">
           {% if product.image_url %}
             <img src="{{ product.image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
+          {% elif product.legacy_image_url %}
+            <img src="{{ product.legacy_image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
           {% else %}
             <div class="product-image d-flex align-items-center justify-content-center bg-light text-muted">No image</div>
           {% endif %}
