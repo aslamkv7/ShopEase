@@ -54,6 +54,8 @@ BRANDS = [
     "Pixel",
 ]
 
+STATIC_SEED_IMAGE_PREFIX = "store/seed_products"
+
 
 class Command(BaseCommand):
     help = "Seed a large product catalog with many categories and optional high-quality images."
@@ -120,6 +122,34 @@ class Command(BaseCommand):
         allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif"}
         return [p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower() in allowed]
 
+    def _static_seed_images(self):
+        image_dir = Path(__file__).resolve().parents[2] / "static" / "store" / "seed_products"
+        if not image_dir.exists():
+            return []
+        allowed = {".jpg", ".jpeg", ".png", ".webp", ".jfif"}
+        return [
+            f"{STATIC_SEED_IMAGE_PREFIX}/{path.name}"
+            for path in image_dir.iterdir()
+            if path.is_file() and path.suffix.lower() in allowed
+        ]
+
+    def _normalize_static_seed_images(self, static_seed_images):
+        static_by_name = {Path(image_path).name: image_path for image_path in static_seed_images}
+        normalized = 0
+
+        for product in Product.objects.exclude(image=""):
+            image_name = product.image.name
+            if image_name.startswith(STATIC_SEED_IMAGE_PREFIX):
+                continue
+
+            static_image = static_by_name.get(Path(image_name).name)
+            if static_image:
+                product.image = static_image
+                product.save(update_fields=["image"])
+                normalized += 1
+
+        return normalized
+
     def handle(self, *args, **options):
         count = options["count"]
         if count <= 0:
@@ -150,7 +180,9 @@ class Command(BaseCommand):
         images_set = 0
         image_failures = 0
         category_created = 0
+        images_normalized = 0
 
+        static_seed_images = self._static_seed_images()
         local_images = self._existing_local_images()
         used_names = set()
 
@@ -204,6 +236,10 @@ class Command(BaseCommand):
                     except (HTTPError, URLError, TimeoutError, OSError) as exc:
                         image_failures += 1
                         self.stderr.write(f"Image failed for '{name}': {exc}")
+                elif static_seed_images:
+                    product.image = image_rng.choice(static_seed_images)
+                    product.save(update_fields=["image"])
+                    images_set += 1
                 elif local_images and not product.image:
                     chosen = image_rng.choice(local_images)
                     product.image = f"products/{chosen.name}"
@@ -213,11 +249,15 @@ class Command(BaseCommand):
                 if item_number % 10 == 0:
                     self.stdout.write(f"{category_name}: processed {item_number + 1}/{target}")
 
+        if static_seed_images:
+            images_normalized = self._normalize_static_seed_images(static_seed_images)
+
         self.stdout.write(
             self.style.SUCCESS(
                 "Catalog seed complete. "
                 f"products_created={created}, products_updated={updated}, "
                 f"categories_created={category_created}, images_set={images_set}, "
+                f"images_normalized={images_normalized}, "
                 f"image_failures={image_failures}"
             )
         )

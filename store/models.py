@@ -1,4 +1,5 @@
 from django.db import models
+from django.templatetags.static import static
 
 
 class Category(models.Model):
@@ -26,6 +27,15 @@ class Product(models.Model):
     image = models.ImageField(upload_to='products/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def image_url(self):
+        if not self.image:
+            return ""
+        image_name = self.image.name
+        if image_name.startswith("store/seed_products/"):
+            return static(image_name)
+        return self.image.url
 
     def __str__(self):
         return self.name

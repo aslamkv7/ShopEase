@@ -71,8 +71,8 @@
     {% for product in products %}
       <div class="col-xl-3 col-lg-4 col-md-6">
         <article class="card h-100 product-card">
-          {% if product.image %}
-            <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
           {% else %}
             <div class="product-image d-flex align-items-center justify-content-center bg-light text-muted">No image</div>
           {% endif %}
