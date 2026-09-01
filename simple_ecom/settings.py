@@ -101,15 +101,38 @@ WSGI_APPLICATION = 'simple_ecom.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.getenv("DATABASE_URL"):
-    import dj_database_url
+# Render's free tier has no shell, so database mistakes can look like "empty data"
+# instead of obvious deploy failures. Production must fail loudly when DATABASE_URL
+# is missing or invalid; otherwise Django can fall back to an ephemeral SQLite file
+# that loses data on redeploy and hides the real Neon/PostgreSQL problem.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+IS_PRODUCTION_SETTINGS = os.getenv("DJANGO_SETTINGS_MODULE") == "simple_ecom.settings"
+PRODUCTION_DATABASE_REQUIRED = IS_PRODUCTION_SETTINGS and not DEBUG
 
-    DATABASES = {
-        "default": dj_database_url.config(
+if DATABASE_URL:
+    try:
+        import dj_database_url
+
+        default_database = dj_database_url.parse(
+            DATABASE_URL,
             conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "600")),
             ssl_require=env_bool("DB_SSL_REQUIRE", not DEBUG),
         )
+    except Exception as exc:
+        raise ImproperlyConfigured(
+            "DATABASE_URL is required in production and must be a valid database URL."
+        ) from exc
+
+    if not default_database.get("ENGINE"):
+        raise ImproperlyConfigured(
+            "DATABASE_URL is required in production and must define a valid database engine."
+        )
+
+    DATABASES = {
+        "default": default_database
     }
+elif PRODUCTION_DATABASE_REQUIRED:
+    raise ImproperlyConfigured("DATABASE_URL is required in production.")
 elif os.getenv("DB_ENGINE"):
     DATABASES = {
         "default": {
@@ -128,15 +151,6 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
-
-if (
-    os.getenv("DJANGO_SETTINGS_MODULE") == "simple_ecom.settings"
-    and not DEBUG
-    and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
-):
-    raise ImproperlyConfigured(
-        "Production settings require DATABASE_URL or DB_ENGINE. Refusing to use SQLite with DJANGO_DEBUG=false."
-    )
 
 
 # Password validation
