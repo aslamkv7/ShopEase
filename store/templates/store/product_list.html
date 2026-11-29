@@ -1,54 +1,256 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<!-- ======== Page Header ======== -->
-<section class="py-5 text-center bg-light border-bottom mb-4">
-  <div class="container">
-    <h2 class="fw-bold mb-2">All Products</h2>
-    <p class="text-muted mb-0">Explore our latest collection across all categories.</p>
+<section class="catalog-header mb-4">
+  <div class="catalog-header__content">
+    <div>
+      <p class="catalog-header__kicker mb-2">Store Catalog</p>
+      <h2 class="fw-bold mb-2">
+        {% if selected_category %}{{ selected_category.name }}{% else %}All Products{% endif %}
+      </h2>
+      <p class="text-muted mb-0">
+        {% if selected_category %}
+          Showing products in {{ selected_category.name }}.
+        {% else %}
+          Explore our latest collection across all categories.
+        {% endif %}
+      </p>
+    </div>
+    <div class="catalog-header__meta">
+      <span class="meta-label">Showing</span>
+      <span class="meta-value">{{ filtered_products_count }}</span>
+      <span class="meta-sub">of {{ total_products }}</span>
+    </div>
   </div>
 </section>
 
-<!-- ======== Product Grid ======== -->
+<div class="container mb-4">
+  <div class="filter-toggle" role="tablist" aria-label="Filter by category">
+    <a href="{% url 'store:product_list' %}"
+       class="filter-toggle__btn {% if not selected_category %}is-active{% endif %}"
+       role="tab"
+       aria-selected="{% if not selected_category %}true{% else %}false{% endif %}">
+      <span>All Products</span>
+      <span class="filter-toggle__count">{{ total_products }}</span>
+    </a>
+
+    {% for category in categories %}
+      <a href="{% url 'store:product_list' %}?category={{ category.id }}"
+         class="filter-toggle__btn {% if selected_category and selected_category.id == category.id %}is-active{% endif %}"
+         role="tab"
+         aria-selected="{% if selected_category and selected_category.id == category.id %}true{% else %}false{% endif %}">
+        <span>{{ category.name }}</span>
+        <span class="filter-toggle__count">{{ category.product_count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
 <div class="container">
   <div class="row g-4">
     {% for product in products %}
-    <div class="col-md-3 col-sm-6">
-      <div class="card border-0 shadow-sm h-100 text-center product-card">
-        {% if product.image %}
-          <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" 
-               style="height: 230px; object-fit: cover;">
+    <div class="col-xl-3 col-lg-4 col-md-6">
+      <article class="card border-0 h-100 product-card">
+        {% if product.image_url %}
+          <div class="product-image-wrap">
+            <img src="{{ product.image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
+            {% if product.category %}
+              <span class="product-category-tag">{{ product.category.name }}</span>
+            {% endif %}
+          </div>
+        {% elif product.legacy_image_url %}
+          <div class="product-image-wrap">
+            <img src="{{ product.legacy_image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
+            {% if product.category %}
+              <span class="product-category-tag">{{ product.category.name }}</span>
+            {% endif %}
+          </div>
         {% else %}
-          <div class="d-flex align-items-center justify-content-center bg-light" style="height: 230px;">
+          <div class="d-flex align-items-center justify-content-center bg-light product-image">
             <span class="text-muted">No Image</span>
           </div>
         {% endif %}
-        <div class="card-body">
-          <h5 class="fw-semibold text-truncate">{{ product.name }}</h5>
-          <p class="text-success fw-bold mb-2">₹{{ product.price }}</p>
-          <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm px-3">
+        <div class="card-body d-flex flex-column">
+          <h5 class="fw-semibold product-title">{{ product.name }}</h5>
+          <p class="text-success fw-bold mb-3">Rs. {{ product.price }}</p>
+          <a href="{% url 'store:product_detail' product.id %}" class="btn btn-outline-primary btn-sm w-100 mt-auto">
             View Details
           </a>
         </div>
-      </div>
+      </article>
     </div>
     {% empty %}
-    <div class="col-12 text-center">
-      <p class="text-muted">No products available.</p>
+    <div class="col-12">
+      <div class="empty-state text-center p-5">
+        <h5 class="mb-2">No products found</h5>
+        <p class="text-muted mb-0">Try another filter or add products from admin/import.</p>
+      </div>
     </div>
     {% endfor %}
   </div>
 </div>
 
-<!-- ======== Small CSS Enhancement ======== -->
 <style>
-  .product-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-radius: 10px;
+  .catalog-header {
+    border: 1px solid #d9e3f1;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    box-shadow: 0 12px 24px rgba(17, 27, 46, 0.07);
+    padding: 20px 22px;
   }
+
+  .catalog-header__content {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .catalog-header__kicker {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1f4fc9;
+    font-weight: 700;
+  }
+
+  .catalog-header__meta {
+    border: 1px solid #d9e3f1;
+    border-radius: 12px;
+    background: #f9fbff;
+    min-width: 120px;
+    padding: 8px 12px;
+    text-align: right;
+    line-height: 1.1;
+  }
+
+  .meta-label {
+    font-size: 0.72rem;
+    color: #6a7a93;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .meta-value {
+    display: block;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .meta-sub {
+    font-size: 0.8rem;
+    color: #6a7a93;
+  }
+
+  .filter-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #d9e3f1;
+    background: #f9fbff;
+    border-radius: 14px;
+  }
+
+  .filter-toggle__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #334866;
+    border: 1px solid #d3deef;
+    background: #ffffff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .filter-toggle__btn:hover {
+    color: #1f4fc9;
+    border-color: #1f4fc9;
+    transform: translateY(-1px);
+  }
+
+  .filter-toggle__btn.is-active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #1f4fc9, #2e66d8);
+    border-color: transparent;
+    box-shadow: 0 6px 14px rgba(31, 79, 201, 0.3);
+  }
+
+  .filter-toggle__count {
+    font-size: 0.78rem;
+    border-radius: 999px;
+    padding: 1px 8px;
+    background: #e5ecf7;
+    color: #0f172a;
+  }
+
+  .filter-toggle__btn.is-active .filter-toggle__count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .product-card {
+    border-radius: 12px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 6px 14px rgba(17, 27, 46, 0.06);
+    border: 1px solid #d9e3f1;
+    overflow: hidden;
+  }
+
   .product-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 26px rgba(17, 27, 46, 0.12);
+  }
+
+  .product-image-wrap {
+    position: relative;
+  }
+
+  .product-image {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+  }
+
+  .product-category-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(27, 48, 87, 0.9);
+    color: #ffffff;
+    font-size: 0.72rem;
+    border-radius: 999px;
+    padding: 3px 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .product-title {
+    line-height: 1.35;
+    min-height: 2.7rem;
+  }
+
+  .empty-state {
+    border: 1px dashed #c1cde1;
+    border-radius: 14px;
+    background: #f9fbff;
+  }
+
+  @media (max-width: 768px) {
+    .catalog-header__meta {
+      width: 100%;
+      text-align: left;
+    }
+
+    .filter-toggle {
+      justify-content: flex-start;
+    }
   }
 </style>
 

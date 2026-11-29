@@ -36,9 +36,9 @@ urlpatterns = [
 
     # Built-in login/logout views
     path('login/', auth_views.LoginView.as_view(template_name='accounts/login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='home'), name='logout'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='store:home'), name='logout'),
 ]
 
-# Serve media files in development
-if settings.DEBUG:
+# Serve media files in development, or explicitly on simple deployments.
+if settings.SERVE_MEDIA_FILES:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

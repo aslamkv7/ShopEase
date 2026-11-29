@@ -1,9 +1,75 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2>Login</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit" class="btn btn-primary">Login</button>
-</form>
+
+<section class="auth-wrap py-4 py-md-5">
+  <div class="auth-card mx-auto">
+    <p class="auth-kicker mb-2">Welcome Back</p>
+    <h2 class="fw-bold mb-2">Login to ShopEase</h2>
+    <p class="text-muted mb-4">Access your profile, cart, and order history.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+    </form>
+
+    <p class="mt-4 mb-0 text-muted text-center">
+      New here? <a href="{% url 'accounts:signup' %}" class="fw-semibold text-decoration-none">Create an account</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .auth-wrap {
+    min-height: 60vh;
+    display: grid;
+    place-items: center;
+  }
+
+  .auth-card {
+    width: min(100%, 520px);
+    border: 1px solid #d9e3f1;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(17, 27, 46, 0.09);
+    padding: 26px 22px;
+  }
+
+  .auth-kicker {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #1f4fc9;
+  }
+
+  .auth-card input {
+    border-radius: 12px;
+    border: 1px solid #c9d7eb;
+    padding: 10px 12px;
+    width: 100%;
+    background: #ffffff;
+  }
+
+  .auth-card input:focus {
+    border-color: #1f4fc9;
+    box-shadow: 0 0 0 0.2rem rgba(31, 79, 201, 0.14);
+    outline: none;
+  }
+</style>
 {% endblock %}

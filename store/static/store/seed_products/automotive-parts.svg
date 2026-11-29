@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#eef2f7"/>
+  <rect x="170" y="520" width="860" height="250" rx="42" fill="#1f2937"/>
+  <path d="M260 520l130-150h430l135 150z" fill="#374151"/>
+  <circle cx="360" cy="780" r="95" fill="#111827"/>
+  <circle cx="840" cy="780" r="95" fill="#111827"/>
+  <circle cx="360" cy="780" r="42" fill="#9ca3af"/>
+  <circle cx="840" cy="780" r="42" fill="#9ca3af"/>
+  <text x="600" y="970" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="700" fill="#1f2937">AUTOMOTIVE</text>
+</svg>

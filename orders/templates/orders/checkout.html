@@ -1,22 +1,54 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mt-4">
-  <h2>Checkout</h2>
-  <p>Please confirm your order:</p>
+<div class="container py-4">
+  <section class="checkout-panel">
+    <div class="text-center mb-4">
+      <p class="checkout-kicker mb-2">Final Step</p>
+      <h2 class="fw-bold mb-2">Checkout</h2>
+      <p class="text-muted mb-0">Review your products and place your order.</p>
+    </div>
 
-  <ul class="list-group mb-3">
-    {% for product in products %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        {{ product.name }}
-        <span>₹{{ product.price }}</span>
-      </li>
-    {% endfor %}
-  </ul>
+    <ul class="list-group mb-4">
+      {% for product in products %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ product.name }}</span>
+          <span class="fw-semibold">Rs. {{ product.price }}</span>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">No products in cart.</li>
+      {% endfor %}
+    </ul>
 
-  <form method="POST">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-success">Place Order</button>
-  </form>
+    <form method="post" class="text-center">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary px-5">Place Order</button>
+    </form>
+  </section>
 </div>
+
+<style>
+  .checkout-panel {
+    border-radius: 14px;
+    border: 1px solid #d9e3f1;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(17, 27, 46, 0.1);
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  .checkout-kicker {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #1f4fc9;
+  }
+
+  .list-group-item {
+    background: #fbfdff;
+    border-color: #d9e3f1;
+  }
+</style>
 {% endblock %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#fff1f2"/>
+  <rect x="430" y="300" width="210" height="560" rx="38" fill="#be123c"/>
+  <rect x="460" y="230" width="150" height="95" rx="18" fill="#9f1239"/>
+  <rect x="690" y="455" width="125" height="330" rx="32" fill="#f97316"/>
+  <rect x="708" y="350" width="90" height="120" rx="20" fill="#fb923c"/>
+  <circle cx="375" cy="710" r="72" fill="#fda4af"/>
+  <text x="600" y="970" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="700" fill="#9f1239">BEAUTY CARE</text>
+</svg>

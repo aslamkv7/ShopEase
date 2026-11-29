@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#eff6ff"/>
+  <rect x="330" y="310" width="360" height="520" rx="28" fill="#2563eb"/>
+  <rect x="380" y="390" width="260" height="34" fill="#dbeafe"/>
+  <rect x="380" y="480" width="220" height="34" fill="#dbeafe"/>
+  <rect x="380" y="570" width="250" height="34" fill="#dbeafe"/>
+  <path d="M760 350l90 35-210 470-90-35z" fill="#f59e0b"/>
+  <text x="600" y="970" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="700" fill="#1e3a8a">OFFICE</text>
+</svg>

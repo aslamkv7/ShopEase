@@ -1,31 +1,65 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container d-flex flex-column align-items-center justify-content-center text-center mt-5" style="min-height: 70vh;">
-  <h2 class="mb-4 fw-bold text-primary">About Our Store</h2>
+<section class="info-page py-4 py-md-5 text-center">
+  <div class="info-panel mx-auto">
+    <p class="info-kicker mb-2">Who We Are</p>
+    <h2 class="fw-bold mb-3">About Our Store</h2>
+    <p class="lead text-muted mb-4">
+      Welcome to <strong>ShopEase</strong>, your one-stop destination for quality products at fair prices.
+      We focus on smooth shopping, trusted products, and reliable support.
+    </p>
 
-  <p class="lead mb-4" style="max-width: 700px;">
-    Welcome to <strong>ShopEase</strong> — your one-stop destination for quality products at unbeatable prices! 
-    We’re passionate about offering the latest trends and trusted essentials, 
-    ensuring our customers enjoy both quality and value.
-  </p>
+    <div class="row g-3 text-start mt-2">
+      <div class="col-md-6">
+        <div class="info-block h-100">
+          <h5 class="fw-semibold mb-2">Our Mission</h5>
+          <p class="mb-0 text-muted">
+            Make online shopping simple, secure, and enjoyable with customer-first service.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="info-block h-100">
+          <h5 class="fw-semibold mb-2">Why Choose ShopEase</h5>
+          <ul class="mb-0 ps-3 text-muted">
+            <li>Wide product range</li>
+            <li>Fast and reliable shipping</li>
+            <li>Secure checkout experience</li>
+            <li>Friendly customer support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <h4 class="fw-semibold mt-5 mb-3 text-secondary">Our Mission</h4>
-  <p style="max-width: 700px;">
-    To make online shopping simple, secure, and enjoyable for everyone. 
-    We believe in providing top-notch customer service and seamless experiences 
-    with every order.
-  </p>
+<style>
+  .info-page {
+    min-height: 60vh;
+    display: grid;
+    place-items: center;
+  }
 
-  <h4 class="fw-semibold mt-5 mb-3 text-secondary">Why Choose Us?</h4>
-  <ul class="list-unstyled" style="max-width: 600px; text-align: left;">
-    <li>✔️ Wide range of high-quality products</li>
-    <li>✔️ Fast and reliable shipping</li>
-    <li>✔️ Secure payment options</li>
-    <li>✔️ Friendly customer support team</li>
-  </ul>
+  .info-panel {
+    width: min(100%, 920px);
+    border-radius: 16px;
+    border: 1px solid #d9e3f1;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(17, 27, 46, 0.08);
+    padding: 26px 22px;
+  }
 
-  <p class="mt-5 text-muted">
-    Thank you for choosing <strong>ShopEase</strong>. We’re excited to be part of your shopping journey!
-  </p>
-</div>
+  .info-kicker {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #1f4fc9;
+  }
+
+  .info-block {
+    border-top: 1px solid #d9e3f1;
+    padding-top: 14px;
+  }
+</style>
 {% endblock %}

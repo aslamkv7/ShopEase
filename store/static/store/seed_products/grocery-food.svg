@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#f0fdf4"/>
+  <rect x="300" y="380" width="600" height="420" rx="48" fill="#16a34a"/>
+  <path d="M375 380h450l-50-120H425z" fill="#15803d"/>
+  <circle cx="460" cy="600" r="82" fill="#fde68a"/>
+  <circle cx="610" cy="590" r="82" fill="#f97316"/>
+  <circle cx="755" cy="600" r="82" fill="#84cc16"/>
+  <text x="600" y="970" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="700" fill="#166534">GROCERY</text>
+</svg>

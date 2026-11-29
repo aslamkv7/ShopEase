@@ -1,16 +1,49 @@
 from django.shortcuts import render, get_object_or_404
+from django.db.models import Count
 from .models import Product, Category
 
 
 def home(request):
-    """Display homepage with few products."""
-    products = Product.objects.all()[:4]  # show first 4 products
-    return render(request, 'store/home.html', {'products': products})
+    """Display homepage with featured products."""
+    products = Product.objects.select_related("category").order_by("-created_at")[:4]
+    categories = Category.objects.annotate(product_count=Count("products")).order_by("-product_count", "name")[:8]
+    total_products = Product.objects.count()
+    total_categories = Category.objects.count()
+    return render(
+        request,
+        "store/home.html",
+        {
+            "products": products,
+            "categories": categories,
+            "total_products": total_products,
+            "total_categories": total_categories,
+        },
+    )
 
 
 def product_list(request):
-    products = Product.objects.all()
-    return render(request, 'store/product_list.html', {'products': products})
+    categories = Category.objects.annotate(product_count=Count("products")).order_by("name")
+    products = Product.objects.select_related("category").all().order_by("-created_at")
+    selected_category = None
+    selected_category_id = request.GET.get("category")
+
+    if selected_category_id and selected_category_id.isdigit():
+        selected_category = get_object_or_404(Category, pk=int(selected_category_id))
+        products = products.filter(category=selected_category)
+
+    filtered_products_count = products.count()
+
+    return render(
+        request,
+        'store/product_list.html',
+        {
+            'products': products,
+            'categories': categories,
+            'selected_category': selected_category,
+            'total_products': Product.objects.count(),
+            'filtered_products_count': filtered_products_count,
+        },
+    )
 
 
 def product_detail(request, pk):

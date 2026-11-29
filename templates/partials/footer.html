@@ -1,18 +1,43 @@
-<footer class="py-4 mt-5" style="background: linear-gradient(90deg, #33886eff, #20c997); color: #fff;">
+<footer class="app-footer py-4 mt-5">
   <div class="container text-center">
     <h5 class="fw-bold mb-2">ShopEase</h5>
-    <p class="small mb-3 text-light opacity-75">Your trusted destination for quality products and seamless shopping.</p>
+    <p class="small mb-3 footer-muted">Your trusted destination for quality products and seamless shopping.</p>
 
     <div class="mb-3">
-      <a href="#" class="text-white text-decoration-none me-3" style="transition: 0.3s;">Privacy Policy</a>
-      <a href="#" class="text-white text-decoration-none me-3" style="transition: 0.3s;">Terms of Service</a>
-      <a href="#" class="text-white text-decoration-none" style="transition: 0.3s;">Contact Us</a>
+      <a href="#" class="footer-link text-decoration-none me-3">Privacy Policy</a>
+      <a href="#" class="footer-link text-decoration-none me-3">Terms of Service</a>
+      <a href="#" class="footer-link text-decoration-none">Contact Us</a>
     </div>
 
-    <hr class="border-light opacity-25" />
+    <hr class="footer-divider" />
 
-    <p class="mb-0 small opacity-75">
+    <p class="mb-0 small footer-muted">
       &copy; {{ now|date:"Y" }} <span class="fw-semibold">ShopEase</span>. All rights reserved.
     </p>
   </div>
 </footer>
+
+<style>
+  .app-footer {
+    border-top: 1px solid #1d2940;
+    background: #1a263d;
+    color: #e8eef9;
+  }
+
+  .footer-link {
+    color: #c8d7f2;
+  }
+
+  .footer-link:hover {
+    color: #ffffff;
+  }
+
+  .footer-muted {
+    color: rgba(232, 238, 249, 0.76);
+  }
+
+  .footer-divider {
+    border-color: rgba(232, 238, 249, 0.2);
+    opacity: 1;
+  }
+</style>
